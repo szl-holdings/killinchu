@@ -1,0 +1,1 @@
+Sacrificial PR opened by the OUROBOROS web lane to validate that branch protection enforces required checks before merge. This PR must never be merged. It is closed right after the blocked state is recorded.
