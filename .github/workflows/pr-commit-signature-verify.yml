@@ -1,4 +1,4 @@
-# VENDORED FROM szl-holdings/platform@12bac2e81d62511e954af453cf1411fad4a19fe3 - .github/workflows/pr-commit-signature-verify.yml
+# VENDORED FROM szl-holdings/platform@12bac2e81d62511e954af453cf1411fad4a19fe3 — .github/workflows/pr-commit-signature-verify.yml
 # DO NOT EDIT HERE. Edit in the monorepo, then run scripts/sync_from_monorepo.sh sync.
 name: PR commit signature verification
 
