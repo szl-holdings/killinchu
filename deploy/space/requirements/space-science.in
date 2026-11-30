@@ -3,5 +3,5 @@
 # Compiled with: pip-compile --allow-unsafe --generate-hashes --index-url=https://pypi.org/simple --no-emit-index-url --no-emit-trusted-host --strip-extras
 scipy==1.18.1
 networkx==3.7
-PyYAML==6.0.3
+PyYAML==6.0.4
 numpy==2.4.6
