@@ -18,7 +18,7 @@
     ".github/workflows/commit-lint.yml": {
       "source": ".github/workflows/commit-lint.yml",
       "header": true,
-      "revision": "966fb4c71243f6a06c32de0fed36ffae93218854"
+      "revision": "852532d45104bbc8ea635233ac0c286a7775ec48"
     },
     ".github/workflows/pin-check.yml": {
       "source": ".github/workflows/pin-check.yml",
