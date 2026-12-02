@@ -211,6 +211,16 @@ CURRENT_EXPECTED_SHA256 = {
     **CURRENT_EXPECTED_SHA256,
     "a11oy_code_engine.py": "7df93238d54fc024402db978fbce9ca6c80f4545681bc344d1e4ecd5995f8740",
 }
+# Namespace-bound router identity successor retains the preceding echo model
+# generation and admits only one verified provider alias. Pin this exact
+# public a11oy PR source revision; shared bytes are not a deployment receipt.
+QUALIFIED_ROUTER_A11OY_COMMIT = "11292e3024f3b42ae4d7a1f0b51a592fb3c4f430"
+CURRENT_A11OY_COMMIT = QUALIFIED_ROUTER_A11OY_COMMIT
+CURRENT_EXPECTED_SHA256 = {
+    **CURRENT_EXPECTED_SHA256,
+    "a11oy_code_engine.py": "44d5e97ee3b0f81b9a64adaa959a9308fa8100f0e1bd9b9b12b5381f3683041b",
+}
+
 CURRENT_A11OY_SOURCE_COMMITS = {
     "a11oy_code_engine.py": CURRENT_A11OY_COMMIT,
     "gdw_auth.py": CURRENT_A11OY_COMMIT,

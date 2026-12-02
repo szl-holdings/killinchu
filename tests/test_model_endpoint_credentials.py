@@ -405,3 +405,20 @@ def test_bonsai_without_strict_companion_fails_before_legacy_dispatch(configured
     assert result["error"] == "STRICT_MODEL_CLIENT_UNAVAILABLE"
     assert result["attempts"] == 0
     assert seen == []
+
+
+def test_canonical_model_identity_preserves_repository_namespace():
+    fold = engine._canonical_model_identity
+    assert len({fold(x) for x in ("org-a/model", "org/a-model", "orga/model")}) == 3
+    assert len({fold(x) for x in ("org/model-one", "org/model.one", "org/modelone")}) == 3
+
+
+def test_canonical_model_identity_has_only_the_verified_alias():
+    fold = engine._canonical_model_identity
+    assert fold("Qwen/Qwen2.5-Coder-32B-Instruct") == fold(
+        "qwen/qwen-2.5-coder-32b-instruct")
+    assert fold("Qwen/Qwen2.5-Coder-32B-Instruct") != fold(
+        "qwen/qwen2.5-coder-32b-instruct-v2")
+    assert all(fold(x) == "" for x in (
+        None, 123, "", "model", "/model", "org/", "org/model/extra", "org//model"
+    ))
