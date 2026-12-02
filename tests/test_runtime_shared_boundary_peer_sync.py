@@ -197,15 +197,20 @@ CURRENT_EXPECTED_SHA256 = {
 # This records source identity, without a deployment or capability claim.
 RECONCILED_A11OY_COMMIT = "b12e6e547540d46cfaeccba86a08c6112937a402"
 CURRENT_A11OY_COMMIT = RECONCILED_A11OY_COMMIT
-# Router-echo successor: only the engine source digest advances.
-# Earlier signed/source observations remain immutable and separately named.
-ROUTER_ECHO_A11OY_COMMIT = "5a63d691b17afb0bac4939919abff084bc54a9c2"
+RETAINED_MIDDLEWARE_A11OY_COMMIT = SOURCE_A11OY_COMMIT
+
+
+# The router-echo successor (predecessor engine digest 613183938099...) confirms
+# strict model identity against provider-normalized router echoes instead of raw
+# id equality, failing closed when the echo is absent or different. This cites the
+# reviewed a11oy source commit carrying the current bytes. Byte identity only;
+# no deployment, signature, or model use is claimed.
+ROUTER_ECHO_A11OY_COMMIT = "93f99e14aab7ca42d98e3f5214d1ee1fac6fc7e6"
 CURRENT_A11OY_COMMIT = ROUTER_ECHO_A11OY_COMMIT
 CURRENT_EXPECTED_SHA256 = {
     **CURRENT_EXPECTED_SHA256,
     "a11oy_code_engine.py": "7df93238d54fc024402db978fbce9ca6c80f4545681bc344d1e4ecd5995f8740",
 }
-RETAINED_MIDDLEWARE_A11OY_COMMIT = SOURCE_A11OY_COMMIT
 CURRENT_A11OY_SOURCE_COMMITS = {
     "a11oy_code_engine.py": CURRENT_A11OY_COMMIT,
     "gdw_auth.py": CURRENT_A11OY_COMMIT,
