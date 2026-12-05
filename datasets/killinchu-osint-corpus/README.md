@@ -34,6 +34,32 @@ Inspect aviation and maritime observations and public-web claims through a homog
 - Mixed source terms and row-level rights/privacy admission apply. Raw manifest rows remain training\_eligible: false.
 - Historical backing shards are not rewritten; legacy pre-v2 rows may contain raw identifiers.
 
+## Why this archive
+
+Most OSINT dumps are static, unlabeled, and rights-ambiguous. This archive is different on purpose:
+
+- **Append-only and content-addressed.** Every shard is immutable; every record id and prov_hash is a SHA-256 content address. History is never rewritten.
+- **Rights-gated by design.** Row-level rights and privacy admission, source-specific licenses, and training_eligible: false until established. Mixed-source terms are declared, not hidden.
+- **Pseudonymized at ingestion.** Rotating HMAC pseudonyms and coarsened cells protect raw identifiers in new rows.
+- **Honesty boundaries in the contract.** Records are third-party claims, never attested truth. No "verified" language anywhere.
+
+## Quickstart
+
+```python
+from datasets import load_dataset
+
+manifest = load_dataset("SZLHOLDINGS/killinchu-osint-corpus", split="train")
+print(manifest[0])
+```
+
+The default `archive_manifest` config is viewer-safe: one row per immutable raw shard with path, byte count, Git blob hash, rights state and training eligibility. Browse it in the [Dataset Viewer](https://huggingface.co/datasets/SZLHOLDINGS/killinchu-osint-corpus/viewer) or explore it live in [Command Lab](https://huggingface.co/spaces/SZLHOLDINGS/szl-command-lab) and the [Killinchu Space](https://huggingface.co/spaces/SZLHOLDINGS/killinchu).
+
+## Adoption
+
+The estate's most-downloaded public dataset: 68,000+ downloads as of 2026-12-05, all organic (the estate has run no promotion campaigns for this dataset).
+
+Contact: stephen@szlholdings.com
+
 <details>
 <summary>Technical details and original evidence</summary>
 
