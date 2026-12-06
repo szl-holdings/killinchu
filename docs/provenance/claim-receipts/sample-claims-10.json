@@ -1,0 +1,413 @@
+{
+ "ts": "2026-12-06T16:23:52Z",
+ "streams": {
+  "counter-uas": {
+   "file": "corpus/counter-uas.json",
+   "file_sha256": "418022cf684950df485c405375ebdafba955441876d27e14e8e9700adb12be3e",
+   "n_items": 60,
+   "chain_head": "16744b328a2db078122d452dbd5bfdfeebab4436cc604ddbeef571788db1a582",
+   "saved_at": "2026-12-03T09:24:36+00:00"
+  },
+  "advisories": {
+   "file": "corpus/advisories.json",
+   "file_sha256": "1d1fcccd81a2e63a0bd610f695400728d24b1fd6eae061692f6bca04a2752871",
+   "n_items": 60,
+   "chain_head": "148e9b0c831e460536f6b435053ea328fe61f8c25ea7cd1d4d15bf12b2e7a5b0",
+   "saved_at": "2026-12-03T09:09:21+00:00"
+  },
+  "geopolitical": {
+   "file": "corpus/geopolitical.json",
+   "file_sha256": "0a78152943548a8ddd6aa8ce9b66211461720a5570a0d061ee635ff9971c98b2",
+   "n_items": 60,
+   "chain_head": "157daaf4244676f57612031fdf5be2483926ac6ad82c4f3ef048d52ecc77a7d4",
+   "saved_at": "2026-12-03T09:09:29+00:00"
+  },
+  "naval": {
+   "file": "corpus/naval.json",
+   "file_sha256": "8b575900ff4bd24f2282d6892d21cee61160de6849defc7062e5194ef1b32502",
+   "n_items": 60,
+   "chain_head": "853457d550890e51afd176af196378baf634ebbf93c2df2bdca33f2272e31dce",
+   "saved_at": "2026-12-03T09:09:11+00:00"
+  },
+  "procurement": {
+   "file": "corpus/procurement.json",
+   "file_sha256": "53008e5a934dca11664a2dd8ed0a3534ad204bac9edc945e33d9f14126ab2959",
+   "n_items": 60,
+   "chain_head": "ab2a119a5d1b19545fd98e339caeb426d3f357edc253e3a42da4841cdef8a49a",
+   "saved_at": "2026-12-03T09:09:16+00:00"
+  }
+ },
+ "claims": [
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-417d7084f8fa8393",
+    "text": "> > 1. UAS detection systems do not include the interdiction components that characterize UAS mitigation technologies, also referred to as Counter Unmanned Aircraft System (C−UAS) technologies.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "counter-uas",
+    "vertical": "drones",
+    "confidence_inputs": {
+     "tavily_score": 0.7134,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "3db0c8924e56f4dd",
+     "url": "https://jrupprechtlaw.com/drone-jammer-gun-defender-legal-problems",
+     "host": "jrupprechtlaw.com",
+     "published": "Tue, 24 Nov 2026 00:00:00 GMT",
+     "ingest_ts": "2026-12-03T09:24:36+00:00",
+     "item_prov_hash": "3db0c8924e56f4dde22da606ec079546aef0ba1ba60f3ae45590405a09eed254",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/counter-uas.json",
+     "corpus_file_sha256": "418022cf684950df485c405375ebdafba955441876d27e14e8e9700adb12be3e"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "f848914182bb2c998ca5d66fb64d7a463c62135b51a251e8220a9982626f0861"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-f6cfa74a5dffcb0d",
+    "text": "The Automated C-UAS Interdiction Sequence: [ 1 ] Passive Early Warning: The GUARD C-UAS RF Scanner continually monitors the 360-degree airspace, passively detecting commercial, FPV, and telemetry signatures at ranges up to 10 kilometers without emitting a traceable radar footprint. [.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "counter-uas",
+    "vertical": "drones",
+    "confidence_inputs": {
+     "tavily_score": 0.5665,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "ff85788cbf38ba91",
+     "url": "https://www.facebook.com/Optixco/posts/a-dangerous-assumption-in-critical-infrastructure-protection-is-that-purchasing-/1611815524076693",
+     "host": "facebook.com",
+     "published": "Tue, 10 Nov 2026 11:54:32 GMT",
+     "ingest_ts": "2026-12-03T09:24:36+00:00",
+     "item_prov_hash": "ff85788cbf38ba917c6aada9183a90a48685d4f1f034924d94063282ec9edd8a",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/counter-uas.json",
+     "corpus_file_sha256": "418022cf684950df485c405375ebdafba955441876d27e14e8e9700adb12be3e"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "f86a43614dacaa6cd252e09dcff7a96302faa63bdd92cb42a5d8f0e9324483a2"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-708ed3fd20975438",
+    "text": "The latest guidance from CISA supports OT owners and operators in addressing the unique challenges of transitioning to a true Zero Trust architecture while taking into account technology gaps linked to legacy infrastructure, functional and operational constraints, and safety requirements. It focuses on establishing comprehensive asset visibility, proactively addressing supply chain risks, and impl",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "advisories",
+    "vertical": "uds",
+    "confidence_inputs": {
+     "tavily_score": 0.6978,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "f8011a4efe380718",
+     "url": "https://shieldworkz.com/blogs/decoding-the-latest-cisa-advisory-on-zero-trust-for-operational-technology",
+     "host": "shieldworkz.com",
+     "published": null,
+     "ingest_ts": "2026-12-03T09:09:21+00:00",
+     "item_prov_hash": "f8011a4efe38071827693008b381503ec7d694cbf246465816a77f83207be85f",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/advisories.json",
+     "corpus_file_sha256": "1d1fcccd81a2e63a0bd610f695400728d24b1fd6eae061692f6bca04a2752871"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "2a341198749723f19d38d09ce6d0ba4aacc2e4a2ee30c6de8df07e11df37cd7e"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-58740a877a107f56",
+    "text": "This guidance supports OT owners and operators in addressing the unique challenges of transitioning to a ZT architecture, considering technology gaps from legacy infrastructure, operational constraints, and safety requirements. It focuses on establishing comprehensive asset visibility, proactively addressing supply chain risks, and implementing robust identity and access management while stressing",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "advisories",
+    "vertical": "uds",
+    "confidence_inputs": {
+     "tavily_score": 0.6193,
+     "source_weight": 1.0
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "bdaf76dedfe8d1fe",
+     "url": "https://www.cisa.gov/resources-tools/resources/adapting-zero-trust-principles-operational-technology",
+     "host": "cisa.gov",
+     "published": null,
+     "ingest_ts": "2026-12-03T09:09:21+00:00",
+     "item_prov_hash": "bdaf76dedfe8d1fe9410380dd21dff5e274b4ae526433932aa6982e64193d072",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/advisories.json",
+     "corpus_file_sha256": "1d1fcccd81a2e63a0bd610f695400728d24b1fd6eae061692f6bca04a2752871"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "2d3269ad556792eaf82abbb3e7b3859e4ec9f8725210841f791356326a2aa26a"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-78ea6531c7792b00",
+    "text": "The airspace near the European Union borders with Ukraine is under constant risk of incursions by drones from the East. At least 21 of the 30 European NATO countries have reported drones violating their airspace, with around 200 cases of incursions between January 2025 and October 2026.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "geopolitical",
+    "vertical": "geo",
+    "confidence_inputs": {
+     "tavily_score": 0.7284,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "27739d90f07036cd",
+     "url": "https://www.ispionline.it/en/publication/russias-drone-warfare-a-separate-form-of-psychological-warfare-253300",
+     "host": "ispionline.it",
+     "published": "Wed, 02 Dec 2026 15:00:00 GMT",
+     "ingest_ts": "2026-12-03T09:09:29+00:00",
+     "item_prov_hash": "27739d90f07036cd32cf936687db79d546ef5f7422b4ec48887eb1719005324d",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/geopolitical.json",
+     "corpus_file_sha256": "0a78152943548a8ddd6aa8ce9b66211461720a5570a0d061ee635ff9971c98b2"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "52d325da0a2e1a9d8b7b06e12fa149157521485848c66755e69be47c862e03ca"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-0f221151578cc029",
+    "text": "The diplomatic tension between Washington, D. C.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "geopolitical",
+    "vertical": "geo",
+    "confidence_inputs": {
+     "tavily_score": 0.673,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "f8fb874ba51e3c4b",
+     "url": "https://www.csis.org/analysis/contested-skies-what-recent-military-operation-mexico-reveals-about-homeland-drone-fight",
+     "host": "csis.org",
+     "published": "Mon, 09 Nov 2026 00:00:00 GMT",
+     "ingest_ts": "2026-12-03T09:09:29+00:00",
+     "item_prov_hash": "f8fb874ba51e3c4b37b33bb3ad71debfc0437d9c9733b433ca855ce931b6db97",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/geopolitical.json",
+     "corpus_file_sha256": "0a78152943548a8ddd6aa8ce9b66211461720a5570a0d061ee635ff9971c98b2"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "513179dbc29be5a86b207dbc210e4e515d5276261f8abcd04522bc3d63975d48"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-b8a2f2326a177276",
+    "text": "Consequently, the term shadow fleet does not refer simply to a collection of Russian-owned tankers. Rather, it describes an ecosystem built to circumvent sanctions along the maritime route: vessels, shipowners and managers, flag states and registries, insurers, payment providers, shipbrokers, ports, ship-to-ship transfer facilities and other service providers.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "naval",
+    "vertical": "naval",
+    "confidence_inputs": {
+     "tavily_score": 0.7574,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "83adaf511db7cb60",
+     "url": "https://epis-thinktank.com/publications/from-sanctions-evasion-to-maritime-security-russias-shadow-fleet",
+     "host": "epis-thinktank.com",
+     "published": "Thu, 05 Nov 2026 19:14:12 GMT",
+     "ingest_ts": "2026-12-03T09:09:11+00:00",
+     "item_prov_hash": "83adaf511db7cb6077bf5d64879f4676f726ccff80507af70c342a85d7910527",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/naval.json",
+     "corpus_file_sha256": "8b575900ff4bd24f2282d6892d21cee61160de6849defc7062e5194ef1b32502"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "c762ab0368b1c1e4eb65214eee4077141af265082173cad89046a481da145d85"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-7c543245345da1ae",
+    "text": "IMO Resolution A. 1192(33) urges member states and all relevant stakeholders to promote actions to prevent illegal operations in the maritime sector by the dark fleet or shadow fleet, which were defined as ships engaged in illegal operations aimed at circumventing sanctions, evading safety or environmental regulations, avoiding insurance costs or conducting other illegal activities.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "naval",
+    "vertical": "naval",
+    "confidence_inputs": {
+     "tavily_score": 0.7381,
+     "source_weight": 0.85
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "b3069317397d808e",
+     "url": "https://news.usni.org/2026/12/02/eu-forces-stop-russian-shadow-tanker-in-the-arabian-sea",
+     "host": "news.usni.org",
+     "published": "Wed, 02 Dec 2026 17:48:17 GMT",
+     "ingest_ts": "2026-12-03T09:09:11+00:00",
+     "item_prov_hash": "b3069317397d808e8931fe288f06de4ddfe79ecfea42cc3661d73cf68b2b2920",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/naval.json",
+     "corpus_file_sha256": "8b575900ff4bd24f2282d6892d21cee61160de6849defc7062e5194ef1b32502"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "08fd05cdc3d0376dfcec1d2de1c708973871d8e0f051b0f53a071a2234320ff3"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-40c1c9c9c45ef705",
+    "text": "# Pentagon System and Services ID: 1QUgbWM2qD8P Website: www. pentagon.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "procurement",
+    "vertical": "pentagon",
+    "confidence_inputs": {
+     "tavily_score": 0.0143,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "9e924474a97ede88",
+     "url": "https://tavily.com/knowledge/company/1QUgbWM2qD8P",
+     "host": "tavily.com",
+     "published": null,
+     "ingest_ts": "2026-12-03T09:09:16+00:00",
+     "item_prov_hash": "9e924474a97ede88a4acdb2c89d4f3f69068331d8a5bf05c7d96d4efad9f77f4",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/procurement.json",
+     "corpus_file_sha256": "53008e5a934dca11664a2dd8ed0a3534ad204bac9edc945e33d9f14126ab2959"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "4007ed529910d7c5f9ef21803a55d133b154949ae57937c7006bf67807ca615f"
+  },
+  {
+   "schema": "szl.osint.claimreceipt/v1",
+   "claim": {
+    "id": "CR-39ff827e3cba9bb1",
+    "text": "# DOD ID: A6Km53o3MVnE LinkedIn: www. linkedin.",
+    "extraction_class": "mechanical_summary_head",
+    "extraction_disclosure": "v1 sample claims are the first two sentences of the source summary; analyst-class claims use the same envelope with extraction_class=analyst",
+    "stream": "procurement",
+    "vertical": "pentagon",
+    "confidence_inputs": {
+     "tavily_score": 0.0119,
+     "source_weight": 0.5
+    }
+   },
+   "source_bindings": [
+    {
+     "kind": "corpus_item",
+     "item_id": "cab2d0edf5d96d5d",
+     "url": "https://tavily.com/knowledge/company/A6Km53o3MVnE",
+     "host": "tavily.com",
+     "published": null,
+     "ingest_ts": "2026-12-03T09:09:16+00:00",
+     "item_prov_hash": "cab2d0edf5d96d5d385c8b3d847f5b7a3982d9a1b91a7d0759102f2b74a41875",
+     "item_prov_hash_recomputed_match": false,
+     "corpus_file": "corpus/procurement.json",
+     "corpus_file_sha256": "53008e5a934dca11664a2dd8ed0a3534ad204bac9edc945e33d9f14126ab2959"
+    }
+   ],
+   "verification": {
+    "artifact_available": true,
+    "verify_procedure": "1) fetch corpus_file at its pinned commit; 2) sha256 the bytes; 3) locate item_id; 4) re-derive claim text from summary head; 5) compare",
+    "honesty": "UNSIGNED",
+    "signatures": []
+   },
+   "emitted_at": "2026-12-06T16:23:52Z",
+   "receipt_sha256": "1b182ca2f057c9ac122312d5a5ea85444d95c2fbdece7a8a1262147b0a837ac2"
+  }
+ ],
+ "prov_hash_formula": "NOT_REPRODUCED_3_CANDIDATES_TRIED"
+}
