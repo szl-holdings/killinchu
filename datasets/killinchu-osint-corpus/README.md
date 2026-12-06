@@ -54,6 +54,8 @@ print(manifest[0])
 
 The default `archive_manifest` config is viewer-safe: one row per immutable raw shard with path, byte count, Git blob hash, rights state and training eligibility. Browse it in the [Dataset Viewer](https://huggingface.co/datasets/SZLHOLDINGS/killinchu-osint-corpus/viewer) or explore it live in [Command Lab](https://huggingface.co/spaces/SZLHOLDINGS/szl-command-lab) and the [Killinchu Space](https://huggingface.co/spaces/SZLHOLDINGS/killinchu).
 
+For what can be built on top of the archive, see the [use-cases page](https://github.com/szl-holdings/killinchu/blob/main/datasets/killinchu-osint-corpus/USE_CASES.md).
+
 ## Adoption
 
 The estate's most-downloaded public dataset: 68,000+ downloads as of 2026-12-05, all organic (the estate has run no promotion campaigns for this dataset).
