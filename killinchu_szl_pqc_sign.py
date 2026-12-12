@@ -42,6 +42,10 @@ from cryptography.exceptions import InvalidSignature
 # on POST /khipu/sign. Importing them here fixes that route-resolution bug.
 from fastapi import Request
 from fastapi.responses import JSONResponse
+try:
+    import szl_dsse
+except Exception:
+    szl_dsse = None
 
 ECDSA_TYPE = "ECDSA-P256-SHA256"
 MLDSA_TYPE = "ML-DSA-65"
@@ -166,13 +170,34 @@ def _sign(payload: bytes, mode: str) -> dict:
     s = _proc_signer(mode)
     sigs = []
     ecdsa_ok = mldsa_ok = None
+    ecdsa_signer = None
     if mode in ("ecdsa", "hybrid"):
-        sig = s["ecdsa"].sign(data, ec.ECDSA(hashes.SHA256()))
-        raw = s["ecdsa"].public_key().public_bytes(
-            serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
-        sigs.append({"keyid": _keyid(raw), "sig": _b64(sig), "sig_type": ECDSA_TYPE})
+        ecdsa_priv = None
+        keyid = None
         try:
-            s["ecdsa"].public_key().verify(sig, data, ec.ECDSA(hashes.SHA256()))
+            if szl_dsse is not None:
+                priv = szl_dsse._load_private_key()
+                if priv is not None:
+                    ecdsa_priv = priv
+                    keyid = szl_dsse.keyid_for_public_pem(
+                        szl_dsse._public_pem_for_private_key(priv))
+                    ecdsa_signer = "runtime-persistent"
+        except Exception:
+            # A broken persistent-key configuration degrades to the honest
+            # per-process ephemeral key rather than a 500 (review finding).
+            ecdsa_priv = None
+            keyid = None
+            ecdsa_signer = None
+        if ecdsa_priv is None:
+            ecdsa_priv = s["ecdsa"]
+            raw = ecdsa_priv.public_key().public_bytes(
+                serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+            keyid = _keyid(raw)
+            ecdsa_signer = "process-ephemeral"
+        sig = ecdsa_priv.sign(data, ec.ECDSA(hashes.SHA256()))
+        sigs.append({"keyid": keyid, "sig": _b64(sig), "sig_type": ECDSA_TYPE})
+        try:
+            ecdsa_priv.public_key().verify(sig, data, ec.ECDSA(hashes.SHA256()))
             ecdsa_ok = True
         except InvalidSignature:
             ecdsa_ok = False
@@ -190,6 +215,7 @@ def _sign(payload: bytes, mode: str) -> dict:
         "mode": mode,
         "sig_types": [x["sig_type"] for x in sigs],
         "verified": verified,
+        "ecdsa_signer": ecdsa_signer,
         "doctrine": "v11",
         "envelope": {
             "payload": _b64(payload),
@@ -199,7 +225,9 @@ def _sign(payload: bytes, mode: str) -> dict:
         "disclosure": (
             "ECDSA P-256 is the default; PQC (ML-DSA-65 / NIST FIPS 204) is "
             "additive. Hybrid signs with both. Per-process keys reset on restart "
-            "(honest). No fake signatures: pqc/hybrid require a real ML-DSA backend."
+            "(honest). No fake signatures: pqc/hybrid require a real ML-DSA backend. "
+            "The ECDSA default signs with the runtime persistent key when configured, "
+            "else an honest per-process ephemeral key that the verifier will not trust."
         ),
         "citations": CITATIONS,
         "citation_note": CITATION_NOTE,
