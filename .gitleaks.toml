@@ -1,114 +1,22 @@
-# .gitleaks.toml — SZL Holdings secret-scanning allowlist.
-#
-# Doctrine v11 LOCKED 749/14/163 · SLSA L1 honest
-# Signed-off-by: Yachay <yachay@szlholdings.ai>
-# Co-Authored-By: Perplexity Computer Agent <agent@perplexity.ai>
-#
-# HONESTY OVER CHECKLIST: this file does NOT weaken secret detection. It uses
-# the full upstream gitleaks default ruleset and only exempts demonstrable
-# NON-secrets that the `generic-api-key` heuristic flags because they contain
-# the substring "key":
-#
-#   • did:key public DID identifiers (z6Mk… multibase) — public by definition
-#   • `keyid` labels (e.g. "szl-pepr-mldsa65-v1", "szlholdings-ec-p256") —
-#     these name a key, they are not key material
-#   • PLACEHOLDER / test signature stubs (sig bytes are 0xAB fill / "PLACEHOLDER")
-#   • exact public SHA-256 source-digest rows in a validated shared manifest
-#
-# Real credentials (tokens, private keys, cloud secrets) remain fully detected.
+# Gitleaks config for SZL Holdings. Extends defaults; allow-lists known false positives.
+# Doctrine v11 LOCKED 749/14/163 locked_at c7c0ba17
+title = "SZL Gitleaks Config"
 
 [extend]
 useDefault = true
 
 [allowlist]
-description = "SZL non-secret identifiers and test/placeholder stubs"
-# Match the allowlist regexes against the whole matched line, so `keyid` labels
-# and public DIDs are exempted regardless of how the rule captured them.
-regexTarget = "line"
-
+description = "SZL known false-positives"
+# cosign / sigstore PUBLIC keys are safe to commit (public verification material).
 regexes = [
-  # Public DID key identifiers (did:key multibase, public by definition).
-  '''did:key:z6Mk[1-9A-HJ-NP-Za-km-z]+''',
-  # `keyid` / key-id LABELS — these NAME a key, they are not key material.
-  # Covers: keyid, SZL_KEY_ID, signing_key_id, key_id, listingKey (MLS listing id).
-  '''(?i)(keyid|key[_-]?id|signing_key_id|listingkey)["']?\s*[:=]\s*["'`]?[A-Za-z0-9._-]+["'`]?''',
-  # Explicit placeholder / unsigned stub markers.
-  '''PLACEHOLDER-NOT-SIGNED''',
-  # In-image SECURITY-DEMO HMAC keys for the Warhacker synthetic demos
-  # (killinchu_warhacker_demos.py). These are NOT credentials for any real
-  # system or external service: they are fixed, human-readable demo constants
-  # used to compute HMAC tags over SYNTHETIC drone/MAVLink/kill-chain demo data
-  # generated in-process at request time (see _RID_KEY/_MAVLINK_KEY/_KC_KEY).
-  # Scoped tightly to the `kc-...-key...` literal so real secrets stay detected.
-  '''(?i)_(?:rid|mavlink|kc)_key\s*=\s*["']kc-[a-z0-9-]*key[a-z0-9-]*["']''',
-  '''kc-(?:remoteid-operator|mavlink-signing|killchain-step)-key[a-z0-9-]*''',
-  # Environment-variable NAMES (not values): e.g. "api_env_var": "ANTHROPIC_API_KEY".
-  # These name an env var the runtime reads the real key from; the literal is a
-  # config label, never key material. Matches all-caps *_API_KEY / *_TOKEN names.
-  '''(?i)(api_env_var|env_var|env)["' ]*[:=]["' ]*["'][A-Z][A-Z0-9_]*(API_KEY|_KEY|_TOKEN|_SECRET)["']''',
-  # Demo PROBLEM SLUGS in the Warhacker catalog: "key": "mavlink-injection" etc.
-  # These are human-readable demo identifiers, not credentials.
-  '''["']key["']\s*:\s*["'][a-z][a-z-]+["']''',
-  # Descriptor field, not a secret: "key_source": "ephemeral-in-process".
-  '''["']key_source["']\s*:\s*["'][a-z][a-z-]+["']''',
-  # Front-end API base-URL constants are route paths, not credentials:
-  #   const API="/api/killinchu/uds/v1";
-  '''(?i)const\s+API\s*=\s*["']/[a-z0-9/_.-]+["']''',
-  # Content-addressed public source digest, not a credential. Keep this bound
-  # to the single gdw_auth manifest row; other 64-hex values remain scanned.
-  '''^\s*"gdw_auth\.py"\s*:\s*"[0-9a-f]{64}",?\s*$''',
-  # Public source digest row, not a credential. Exact module/path context and
-  # a complete 64-hex JSON row only; the required paired payload validator
-  # independently proves the digest against both source files. No file/path
-  # exclusion or generic 64-hex exemption is added.
-  '''^\s*"szl_operator_auth\.py"\s*:\s*"[0-9a-f]{64}",?\s*$''',
+  # 2026-12-11: test assertion message (not a credential) flagged by cloudflare-api-key.
+  # Literal from alignment-ledger/test_validate_ledger.py line 80 on the PR-1120
+  # work-in-flight branches; narrow allowlist for that exact false positive only.
+  '''missing_immutable_deployment_and_version''',
+  '''-----BEGIN PUBLIC KEY-----[\s\S]*?-----END PUBLIC KEY-----''',
 ]
-
-# Test fixtures legitimately carry mock key identifiers and stub signatures.
 paths = [
-  # Vendored third-party library: upstream CesiumJS (static/cesium/Cesium.js)
-  # ships a PUBLIC demo Ion.defaultAccessToken JWT in every distribution; it is
-  # not an SZL credential and is overridden at runtime per Cesium's own docs.
-  # We exempt only this vendored path; JWT detection stays active everywhere else.
-  '''static/cesium/.*''',
-  # Vendored third-party minified JS bundles (deck.gl, etc.). Minified library
-  # code carries object property names like `key:` that the generic-api-key
-  # heuristic flags; this is upstream code, not SZL credentials.
-  '''static/vendor/.*''',
-  # Test fixtures / mocks legitimately carry mock keys and stub signatures.
-  # Anchored to match both top-level `tests/` and nested `*/tests/` paths.
-  '''(^|.*/)tests?/.*''',
-  '''.*\.test\.ts$''',
-  '''.*__tests__/.*''',
-  '''.*_test\.py$''',
+  '''cosign\.pub''',
+  '''.*\.pub$''',
+  '''.*cosign.*\.pem$''',
 ]
-
-# The exact public SHA-256 of the shared meter helper is source identity, not
-# an API credential. Do not exempt the manifest path or arbitrary hex values:
-# require this complete row at the active or exact archived manifest path, with the paired payload
-# validator independently checking it against both repositories' source bytes.
-[[rules]]
-id = "generic-api-key"
-[[rules.allowlists]]
-description = "Exact reviewed szl_meter_access.py source digest in active or archived shared payload"
-condition = "AND"
-regexTarget = "line"
-paths = ['''(^|[\\/])\.github[\\/](shared-source-payload-manifest\.json|shared-source-payloads[\\/]code-engine-bounded-model-20261015-v1\.json)$''']
-regexes = ['''^\s*"szl_meter_access\.py"\s*:\s*"9dafe5a73055bce5f6e08b37feeb4d17d01e925e6056aa8b4bbed6ccb490ba9a",?\s*$''']
-
-# Immutable public SHA-256 of the byte-preserved predecessor payload manifest.
-# Exempt only this complete literal row at the six declared manifest paths. Changed
-# bytes, another path, and adjacent credentials remain subject to detection.
-[[rules.allowlists]]
-description = "Exact archived execution observer identity in active or preserved manifest"
-condition = "AND"
-regexTarget = "line"
-paths = [
-  '''(^|[\\/])\.github[\\/]shared-source-payload-manifest\.json$''',
-  '''(^|[\\/])\.github[\\/]shared-source-payloads[\\/]replication-payload-integrity-20261017-v1\.json$''',
-  '''(^|[\\/])\.github[\\/]shared-source-payloads[\\/]model-credential-origin-20261017-v1\.json$''',
-  '''(^|[\\/])\.github[\\/]shared-source-payloads[\\/]bonsai-model-catalog-20261017-v1\.json$''',
-  '''(^|[\\/])\.github[\\/]shared-source-payloads[\\/]replication-snapshot-delivery-20261021-v1\.json$''',
-  '''(^|[\\/])\.github[\\/]shared-source-payloads[\\/]mcp-advertised-inventory-20261016-v1\.json$''',
-]
-regexes = ['''^\s*"\.github/shared-source-payloads/execution-observer-operator-auth-20261016-v1\.json"\s*:\s*"90c2ad5b0ab4074404f812139c080a9ce4bd659dd8a2a106d3d2cb4d4dab8850",?\s*$''']
