@@ -41,6 +41,10 @@ Explore a governed command and evidence workspace for aviation, maritime and pub
 
 [Explore in Command Lab](https://huggingface.co/spaces/SZLHOLDINGS/szl-command-lab) · [Build](https://github.com/szl-holdings/killinchu/tree/9ff57c0e77e904835d77d0a5076846babf98a8ad) · [Evidence](https://github.com/szl-holdings/killinchu/blob/9ff57c0e77e904835d77d0a5076846babf98a8ad/README.md)
 
+## Scope and data boundary
+
+Killinchu is described as the estate's OSINT and evidence-collection organ for gathering, hashing and receipting external observations. Its command and evidence workspace covers aviation, maritime and public-web observations, with source identity and receipt inspection. Sensor broadcasts and public-web reports remain unverified claims; current source identity and evidence must be checked before use. No patient data, PHI or clinical records are described in the excerpt; clinical use and clinical data handling are UNKNOWN.
+
 ## Before you use it
 
 - Sensor broadcasts and public-web reports remain unverified claims. Check current source identity and evidence before use.
@@ -494,6 +498,13 @@ Meta FAIR ([segment-anything](https://github.com/facebookresearch/segment-anythi
 EleutherAI ([lm-evaluation-harness](https://github.com/EleutherAI/lm-evaluation-harness)),
 and Hugging Face ([transformers](https://github.com/huggingface/transformers)).
 We are a precision substrate, not a vibes company.
+
+## What this is NOT
+
+- Not a verification of sensor broadcasts or public-web reports: they remain unverified claims and require checks of current source identity and evidence before use.
+- Not a transfer of physical-effector ownership or authorization: physical effectors remain operator-owned and require separate customer authorization and hardware integration.
+- Not proof of factual accuracy, measurement or production readiness: receipt integrity and signing state do not establish these properties.
+- Not a capability-specific evidence determination: the stated stage is "Capability-specific evidence required".
 
 ## Citation
 
