@@ -41,7 +41,7 @@ Most OSINT dumps are static, unlabeled, and rights-ambiguous. This archive is di
 - **Content-addressed at a pinned revision.** Every record id and prov_hash is a SHA-256 content address. A shard blob is immutable once the manifest pins it at a specific Hub revision; the daily shard path itself may be appended to by later commits, so always resolve records through a pinned revision rather than a moving path.
 - **Rights-gated by design.** Row-level rights and privacy admission, source-specific licenses, and training_eligible: false until established. Mixed-source terms are declared, not hidden.
 - **Pseudonymized at ingestion.** Rotating HMAC pseudonyms and coarsened cells protect raw identifiers in new rows.
-- **Honesty boundaries in the contract.** Records are third-party claims, never attested truth. No "verified" language anywhere.
+- **Honesty boundaries in the contract.** Records are third-party claims, not attested truth. No "verified" language anywhere.
 
 ## Quickstart
 
