@@ -9,7 +9,7 @@ app_port: 7860
 pinned: true
 license: apache-2.0
 source_repo: https://github.com/szl-holdings/killinchu
-short_description: Evidence workspace for air, sea and public-web observations
+short_description: Governed autonomous-systems command surface
 tags:
   - doctrine-v11
   - defense
@@ -25,6 +25,11 @@ fullWidth: true
 header: mini
 datasets: [SZLHOLDINGS/killinchu-osint-corpus, SZLHOLDINGS/szl-lake]
 ---
+
+**Killinchu: the estate's OSINT and evidence-collection organ — gathering, hashing, and receipting external observations.**
+
+Demo: https://a-11-oy.com · Verify in 60s: `git clone https://github.com/szl-holdings/killinchu && cd killinchu && python -m pytest -q`
+
 # Killinchu
 
 Evidence workspace for aviation, maritime and public-web observations. Each record carries its source identity and a receipt you can inspect.
@@ -46,15 +51,13 @@ Evidence workspace for aviation, maritime and public-web observations. Each reco
 ## Before you use it
 
 - Sensor broadcasts and public-web reports remain unverified claims. Check current source identity and evidence before use.
-- Physical effectors remain operator-owned and require separate customer authorization and hardware integration.
+- Physical controls are never exercised by this Space.
 - Receipt integrity and signing state do not establish factual accuracy, measurement or production readiness.
 
 ## Reproduce
 
-~~~bash
-git clone https://github.com/szl-holdings/killinchu && cd killinchu && python -m pytest -q
-~~~
+Use the verification command above in a prepared environment. Record the source revision and test results together. Run time depends on the environment.
 
-Full technical documentation and historical evidence live in the [repository README](https://github.com/szl-holdings/killinchu/blob/9ff57c0e77e904835d77d0a5076846babf98a8ad/README.md).
+Full technical documentation and historical evidence live in the [archived README](https://github.com/szl-holdings/killinchu/blob/89ab101998237727a33e17cdd9c51f62f1d7b1b6/README.md).
 
-A signature or receipt proves integrity and origin. It does not prove accuracy, safety, performance, compliance or authorization.
+A verified signature links a record to a signing key. A matching hash checks the bytes against a trusted reference. Neither establishes factual accuracy or grants permission to act.
