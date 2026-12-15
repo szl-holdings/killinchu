@@ -16,7 +16,7 @@
   "css_file": "static/szl-universal-frontend.css",
   "entry_file": null,
   "file_sha256": {
-    "README.md": "6ce3b906d3f29ba1636830a805e986b7dcfec1706d0d099904ee5c333b745c82",
+    "README.md": "aec309f617d7c1fb19a9938c5655e6e17199b9b75c7678574de9dfb294254324",
     "static/index.html": "dcea4c2e23ec07d62b3f42a8364f8878f3493ccda7689fd22364db238c27354f",
     "static/szl-universal-frontend.css": "e77e1711236372159f5db7eb0cebc73bad50642ddba261f3e151cb7acdc9e6e7"
   },
