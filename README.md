@@ -41,6 +41,10 @@ Explore a governed command and evidence workspace for aviation, maritime and pub
 
 [Explore in Command Lab](https://huggingface.co/spaces/SZLHOLDINGS/szl-command-lab) · [Build](https://github.com/szl-holdings/killinchu/tree/9ff57c0e77e904835d77d0a5076846babf98a8ad) · [Evidence](https://github.com/szl-holdings/killinchu/blob/9ff57c0e77e904835d77d0a5076846babf98a8ad/README.md)
 
+## Scope and data boundary
+
+Killinchu gathers, hashes, and receipts external observations and provides a workspace for aviation, maritime, and public-web observations. Sensor broadcasts and public-web reports remain unverified claims. Clinical scope and acceptance of patient data, PHI, or clinical records are UNKNOWN; the excerpt does not establish that killinchu is non-clinical.
+
 ## Before you use it
 
 - Sensor broadcasts and public-web reports remain unverified claims. Check current source identity and evidence before use.
@@ -163,6 +167,13 @@ Key capabilities:
 ---
 
 ## Quickstart
+
+## What this is NOT
+
+- Sensor broadcasts and public-web reports remain unverified claims; current source identity and evidence must be checked before use.
+- Physical effectors remain operator-owned and require separate customer authorization and hardware integration.
+- Receipt integrity and signing state do not establish factual accuracy, measurement, or production readiness.
+- Verification proves integrity and origin, never accuracy or performance.
 
 ```bash
 pip install "szl-killinchu"                     # PyPI
