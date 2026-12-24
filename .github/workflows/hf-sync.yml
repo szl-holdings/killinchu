@@ -163,7 +163,7 @@ jobs:
 
       - name: Attest exact deployment manifest with GitHub OIDC
         id: attest
-        uses: actions/attest@883316c9a633211613c50ae9d2fc9d0aadbc7fb6 # reviewed exact upstream commit (post-v4.0.0; NOT the v4.0.0 tag)
+        uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365 # reviewed exact upstream commit (post-v4.0.0; NOT the v4.0.0 tag)
         with:
           subject-path: release-evidence/hf-deploy-manifest.json
 
