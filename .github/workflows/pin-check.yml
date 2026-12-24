@@ -19,4 +19,4 @@ permissions:
 
 jobs:
   pin-check:
-    uses: szl-holdings/.github/.github/workflows/pin-check-reusable.yml@932817603e46212f4226347c95aeb0cc55ec58cb
+    uses: szl-holdings/.github/.github/workflows/pin-check-reusable.yml@12fd7665c0b925b636efcbecc68c21483d4fa60a
