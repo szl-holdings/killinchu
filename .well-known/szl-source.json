@@ -1,42 +1,32 @@
 {
-  "schema": "szl.source-attestation/v2",
+  "schema": "szl.deployment-source/v1",
   "source": {
     "repository": "szl-holdings/killinchu",
     "commit": "b9e18550f7ffe888a59110273f40958e5615a46d",
-    "ref": "refs/heads/main",
-    "relation": "exact-deployed-derived-copy-set",
-    "commit_state": "MEASURED_DEPLOY_SOURCE_COMMIT"
+    "ref": "refs/heads/main"
   },
-  "workflow": {
-    "repository": "szl-holdings/killinchu",
-    "run_id": 51823035390,
-    "run_attempt": 1,
-    "ref": "refs/heads/main",
-    "path": ".github/workflows/hf-sync.yml"
+  "deployment": {
+    "hf_repository": "SZLHOLDINGS/killinchu",
+    "hf_revision": "d9b9492e6041bfe90eec82d3a8933dd5092f14ed",
+    "workflow_run": 51823035390,
+    "artifact_set_sha256": "0819c9eb8bbf9a169f9882e29617b4f241871a043621ee18c8252aeb833c505d",
+    "artifact_set_semantics": "sha256 of canonical JSON {path: sha256} over the files recorded in that run's hf-deploy-manifest.json (json.dumps sort_keys, separators compact)",
+    "artifact_count": 965,
+    "unresolved_sources": 3
   },
-  "destination": {
-    "repo_type": "space",
-    "repo_id": "SZLHOLDINGS/killinchu",
-    "revision": "d9b9492e6041bfe90eec82d3a8933dd5092f14ed"
-  },
-  "manifest_schema": "szl.hf-deploy-manifest/v2",
-  "artifact_integrity": {
-    "status": "MATCH",
-    "checked": 965,
-    "failures": [],
-    "manifest_sha256": "1d698e316257c5c85c4fab16f7de59cfc42f2b5c015d239857579f0ab0bee246"
-  },
+  "generated_at": "2026-12-25T19:18:09.859163+00:00",
   "claims": {
-    "github_parity": "MEASURED_EXACT_COMMIT",
-    "hugging_face_parity": "MEASURED_DERIVED_COPY_SET",
+    "github_parity": "MEASURED_DEPLOY_SOURCE_COMMIT",
+    "hugging_face_parity": "MEASURED_DEPLOY_SPACE_REVISION",
+    "artifact_integrity": "RECORDED_NOT_REVERIFIED",
     "deployed_equivalence": "NOT_CLAIMED",
-    "reproducible_build": "NOT_CLAIMED",
-    "build_provenance": "NOT_CLAIMED"
+    "reproducible_build": "NOT_CLAIMED"
   },
   "limits": [
-    "This document is generated from one deployment manifest; it describes that deployment only.",
-    "It makes no claim about later commits or later deployments of this Space.",
-    "Byte parity of the running container is not claimed; the artifact map covers the uploaded derived COPY set."
+    "This snapshot describes one deployment; it makes no claim about later commits or later deployments.",
+    "It may be served by a later deployment than the one it describes; generated_at is the only freshness signal.",
+    "The artifact-set digest is recomputed from the manifest's recorded per-file sha256 values; it does not re-read the uploaded bytes.",
+    "Three Dockerfile COPY sources were unresolved in that manifest (files_resolved 962 of 965); no integrity verdict is claimed beyond the recorded digests."
   ],
   "generated_from": "hf-deploy-manifest.json of run 51823035390"
 }
