@@ -92,6 +92,53 @@ class PublicRouteRepairTests(unittest.TestCase):
             self.assertGreaterEqual(len(openapi_routes), 2)
             self.assertEqual(openapi_routes[0].name, "killinchu_p0_openapi_alias")
 
+    def test_runtime_serves_committed_v1_binding_only_for_the_running_revision(self) -> None:
+        revision = "c" * 40
+        document = {
+            "schema": "szl.deployment-source/v1",
+            "source": {
+                "repository": "szl-holdings/killinchu",
+                "commit": revision,
+                "ref": "refs/heads/main",
+            },
+            "deployment": {
+                "hf_repository": "SZLHOLDINGS/killinchu",
+                "hf_revision": "d" * 40,
+                "workflow_run": 51823035390,
+                "artifact_set_sha256": "e" * 64,
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / ".well-known").mkdir()
+            binding = root / ".well-known" / "szl-source.json"
+            raw = json.dumps(document, separators=(",", ":")).encode("utf-8")
+            binding.write_bytes(raw)
+
+            environment = {"SZL_GIT_SHA": revision, "KILLINCHU_ROOT": str(root)}
+            with patch.dict(os.environ, environment, clear=False):
+                os.environ.pop("KILLINCHU_SOURCE_ATTESTATION_PATH", None)
+                client = TestClient(self._app(None))
+                exact = client.get("/.well-known/szl-source.json")
+                exact_head = client.head("/.well-known/szl-source.json")
+
+            self.assertEqual(exact.status_code, 200)
+            self.assertEqual(exact.content, raw)
+            self.assertEqual(exact.headers["content-type"], "application/json")
+            self.assertEqual(exact_head.status_code, 200)
+            self.assertEqual(exact_head.content, b"")
+
+            drifted = dict(document)
+            drifted["source"] = dict(document["source"], commit="f" * 40)
+            binding.write_bytes(json.dumps(drifted, separators=(",", ":")).encode("utf-8"))
+            with patch.dict(os.environ, environment, clear=False):
+                os.environ.pop("KILLINCHU_SOURCE_ATTESTATION_PATH", None)
+                client = TestClient(self._app(None))
+                fallback = client.get("/.well-known/szl-source.json")
+
+            self.assertEqual(fallback.status_code, 200)
+            self.assertEqual(fallback.json()["schema"], "szl.deployment-source/v3")
+
     def test_source_artifact_is_exact_json_before_spa_with_head_parity(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             artifact_path = Path(tmp) / "szl-source.json"

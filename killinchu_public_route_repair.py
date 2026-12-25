@@ -192,6 +192,35 @@ def _head_from(response: Any, response_cls: Any) -> Any:
     )
 
 
+def _fresh_committed_binding(source_path: Path, build_identity: Mapping[str, Any]) -> bytes | None:
+    """Return the committed binding only when it names the running revision.
+
+    The census accepts szl.deployment-source/v1 and v2. A committed document that
+    is exact for this deployment is better evidence than a generated reference it
+    cannot verify, but only while it still describes the process that serves it:
+    any mismatch falls back to the generated v3 attestation reference so a stale
+    file can never claim to be the running revision.
+    """
+    if build_identity.get("state") != "OBSERVED":
+        return None
+    revision = str(build_identity.get("revision") or "")
+    if not revision:
+        return None
+    try:
+        raw = _read_bounded(source_path, _MAX_SOURCE_BYTES)
+        parsed = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeError, ValueError):
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    if parsed.get("schema") not in {"szl.deployment-source/v1", "szl.deployment-source/v2"}:
+        return None
+    source = parsed.get("source")
+    if not isinstance(source, dict) or source.get("commit") != revision:
+        return None
+    return raw
+
+
 def _source_build_identity() -> dict[str, str | None]:
     """Capture only the deployer's allowlisted source revision."""
 
@@ -594,6 +623,14 @@ def register(
 
     async def source_attestation(request: Any) -> Any:
         if runtime_source_attestation:
+            committed = _fresh_committed_binding(source_path, build_identity)
+            if committed is not None:
+                response = Response(
+                    content=committed,
+                    media_type="application/json",
+                    headers=_JSON_HEADERS,
+                )
+                return _head_from(response, Response) if request.method == "HEAD" else response
             if build_identity["state"] != "OBSERVED":
                 return unavailable(
                     "szl.deployment-source-unavailable/v1",
