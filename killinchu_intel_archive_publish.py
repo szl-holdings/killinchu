@@ -398,6 +398,35 @@ def build_payloads(
     }
 
 
+def verify_bound_files(
+    payloads: dict[str, bytes], *, revision: str, token: str,
+    existing_provenance: bytes | None = None,
+) -> dict[str, Any]:
+    """Compare the full binding at one immutable tip, including on a no-op."""
+    observed: dict[str, Any] = {}
+    for path, expected in payloads.items():
+        if path == "DATASET_PROVENANCE.json" and existing_provenance is not None:
+            downloaded = existing_provenance
+        else:
+            downloaded = Path(
+                hf_hub_download(
+                    repo_id=REPO_ID,
+                    repo_type="dataset",
+                    filename=path,
+                    revision=revision,
+                    token=token,
+                    force_download=True,
+                )
+            ).read_bytes()
+        if downloaded != expected:
+            raise PublicationError(f"immutable readback mismatch: {path}")
+        observed[path] = {
+            "bytes": len(downloaded),
+            "sha256": sha256_bytes(downloaded),
+        }
+    return observed
+
+
 def publish(
     *,
     source_revision: str,
@@ -462,6 +491,33 @@ def publish(
             message="archive read or publication rendering failed before mutation",
         )
 
+    if already_bound:
+        try:
+            # Reconstruct the old manifest with its original input revision.
+            # The published tip contains that manifest and is a different SHA.
+            bound_before = json.loads(existing)["archive"]["observed_revision"]
+            expected = build_payloads(
+                source_revision=source_revision, archive_revision=bound_before, shards=shards
+            )
+            observed = verify_bound_files(
+                expected, revision=archive_revision, token=token, existing_provenance=existing
+            )
+            if observe_hf_revision(api) != archive_revision:
+                raise PublicationError("archive moved during no-op readback")
+        except Exception as exc:
+            fail_with_evidence(
+                report_path=report_path,
+                evidence=failure_evidence(
+                    status="FAILED_BEFORE_MUTATION",
+                    stage="IMMUTABLE_NOOP_READBACK",
+                    source_revision=source_revision,
+                    archive_revision=archive_revision,
+                    mutation_outcome="NOT_ENTERED",
+                    failure_code=f"NOOP_READBACK_{type(exc).__name__.upper()}",
+                ),
+                message="existing binding could not be verified, no files were changed",
+            )
+
     try:
         pre_mutation_main = github_tip_reader(
             token=github_token,
@@ -509,6 +565,7 @@ def publish(
             "source_revision": source_revision,
             "github_main_revision_observed": pre_mutation_main,
             "hf_revision": archive_revision,
+            "files": observed,
             "archive_shards_bound": len(shards),
             "raw_rows_training_eligible": False,
             "shard_state_sha256": shard_state_sha256(shards),
@@ -651,25 +708,8 @@ def publish(
             message="protected main drifted after Hugging Face mutation",
         )
 
-    observed: dict[str, Any] = {}
     try:
-        for path, expected in payloads.items():
-            downloaded = Path(
-                hf_hub_download(
-                    repo_id=REPO_ID,
-                    repo_type="dataset",
-                    filename=path,
-                    revision=revision,
-                    token=token,
-                    force_download=True,
-                )
-            ).read_bytes()
-            if downloaded != expected:
-                raise PublicationError(f"immutable readback mismatch: {path}")
-            observed[path] = {
-                "bytes": len(downloaded),
-                "sha256": sha256_bytes(downloaded),
-            }
+        observed = verify_bound_files(payloads, revision=revision, token=token)
     except Exception as exc:
         fail_with_evidence(
             report_path=report_path,

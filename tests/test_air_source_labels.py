@@ -84,3 +84,35 @@ class AirSourceTests(unittest.TestCase):
             self.assertIn(provider, body)
         self.assertIn("NOT_ESTABLISHED", body)
         self.assertIn("non-commercial", body)
+
+
+class AirSourceMetadataTests(unittest.IsolatedAsyncioTestCase):
+    async def test_index_and_status_use_cached_provider_without_fetching(self):
+        import json
+        from starlette.applications import Starlette
+
+        app = Starlette()
+        feeds.register(app)
+        routes = {route.name: route.endpoint for route in app.router.routes}
+        for endpoint, provider in (
+            (feeds._SOURCE["air"][1], "adsb.lol"),
+            (feeds._AIR_ALL, "adsb.lol"),
+            (feeds._AIR_FI, "adsb.fi"),
+            (feeds._AIR_LIVE, "airplanes.live"),
+            ("https://example.org/", None),
+            ([], None),
+            (None, None),
+        ):
+            cache = {} if endpoint is None else {
+                "air": {"data": {"endpoint": endpoint}, "mode": "live", "iso": "test"}
+            }
+            with self.subTest(endpoint=endpoint), patch.object(feeds, "_CACHE", cache), \
+                    patch.object(feeds, "_fetch", side_effect=AssertionError("offline")) as fetch:
+                index = json.loads((await routes["killinchu_live_index"](None)).body)["feeds"]
+                status = json.loads((await routes["killinchu_feeds_status"](None)).body)["feeds"]
+                air = next(row for row in index if row["feed"] == "air")
+                self.assertIn(provider or "Unknown ADS-B provider", air["source"])
+                self.assertEqual(air["source_url"], endpoint if provider else "")
+                self.assertEqual(status["air"]["source"], air["source"])
+                self.assertEqual(status["ais"]["source"], feeds._SOURCE["ais"][0])
+                fetch.assert_not_called()

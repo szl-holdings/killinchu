@@ -623,19 +623,26 @@ def _darkgap_screen(stale_s=600, limit=300):
     }
 
 
+def _feed_source(feed, data):
+    """Keep provider metadata consistent across data and status responses."""
+    if feed != "air":
+        return _SOURCE[feed]
+    endpoint = data.get("endpoint") if isinstance(data, dict) else None
+    if isinstance(endpoint, str) and endpoint in _AIR_LABELS:
+        return _AIR_LABELS[endpoint][0], endpoint
+    return _AIR_UNKNOWN[0], ""
+
+
 def get_feed(feed):
     """Label the actual source, including old cache entries and bundled snapshots."""
     result = _read_feed(feed)
     if feed != "air":
         return result
     data = result.get("data")
-    endpoint = data.get("endpoint") if isinstance(data, dict) else None
-    source, attribution = _air_label(endpoint)
-    result["source"] = source
-    result["source_url"] = endpoint if isinstance(endpoint, str) and endpoint in _AIR_LABELS else ""
+    result["source"], result["source_url"] = _feed_source(feed, data)
     if isinstance(data, dict):
         # Do not modify a shared cached object or the original snapshot.
-        result["data"] = {**data, "attribution": attribution}
+        result["data"] = {**data, "attribution": _air_label(result["source_url"])[1]}
     return result
 
 
@@ -866,9 +873,9 @@ def register(app, ns="killinchu"):
     async def _index(request):
         feeds = []
         for f in sorted(_TTL.keys()):
-            src, url = _SOURCE[f]
             with _LOCK:
                 ent = _CACHE.get(f)
+            src, url = _feed_source(f, (ent or {}).get("data"))
             feeds.append({"feed": f, "endpoint": "%s/%s" % (base, f),
                           "source": src, "source_url": url, "ttl_s": _TTL[f],
                           "last_mode": (ent or {}).get("mode"),
@@ -917,7 +924,7 @@ def register(app, ns="killinchu"):
             out[f] = {"ttl_s": _TTL[f], "last_mode": (ent or {}).get("mode"),
                       "last_fetched": (ent or {}).get("iso"),
                       "snapshot_present": (_SNAP_DIR / ("%s.json" % f)).exists(),
-                      "source": _SOURCE[f][0]}
+                      "source": _feed_source(f, (ent or {}).get("data"))[0]}
         return JSONResponse({
             "layer": "killinchu live feeds status",
             "honest": "label=live|cached(snapshot)|self; never fabricated. unavailable feeds return cached snapshot or empty honestly.",

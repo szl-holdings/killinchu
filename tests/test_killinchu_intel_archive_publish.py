@@ -658,3 +658,51 @@ def test_other_hf_http_errors_preserve_ambiguous_mutation_evidence(monkeypatch, 
     assert report["status"] == "MUTATION_OUTCOME_UNKNOWN"
     assert report["mutation_outcome"] == "UNKNOWN"
     assert report["stage"] == "HF_CREATE_COMMIT_AMBIGUOUS"
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["intact", "README.md", "LICENSE.md", "DATASET_PROVENANCE.json",
+     publisher.VIEWER_MANIFEST_PATH, "moved", "missing"],
+)
+def test_noop_rechecks_the_immutable_binding(monkeypatch, tmp_path, case):
+    """A prior source/shard match is insufficient after an independent writer."""
+    api = PublishingApi()
+    _, shards = publisher.archive_snapshot(api)
+    before = "f" * 40
+    payloads = publisher.build_payloads(
+        source_revision="c" * 40, archive_revision=before, shards=shards,
+    )
+    if case == "DATASET_PROVENANCE.json":
+        entry = json.loads(payloads[case])
+        entry["license"]["blanket_training_rights"] = True
+        payloads[case] = publisher.canonical_json(entry)
+    elif case in payloads:
+        payloads[case] += b"drift"
+    if case == "moved":
+        monkeypatch.setattr(publisher, "observe_hf_revision", lambda api: "e" * 40)
+    seen = []
+
+    def download(*, filename, revision, **_kwargs):
+        seen.append((filename, revision))
+        if filename == "LICENSE.md" and case == "missing":
+            raise FileNotFoundError(filename)
+        local = tmp_path / filename.replace("/", "-")
+        local.write_bytes(payloads[filename])
+        return str(local)
+
+    monkeypatch.setattr(publisher, "hf_hub_download", download)
+    args = publish_args(tmp_path, api, tip_sequence("c" * 40))
+    if case == "intact":
+        result = publisher.publish(**args)
+        assert result["status"] == "ALREADY_BOUND_NO_COMMIT"
+        assert set(result["files"]) == set(payloads)
+        assert sorted(seen) == sorted((name, "a" * 40) for name in payloads)
+    else:
+        with pytest.raises(publisher.PublicationError):
+            publisher.publish(**args)
+        evidence = json.loads(args["report_path"].read_bytes())
+        assert evidence["mutation_outcome"] == "NOT_ENTERED"
+        assert evidence["stage"] == "IMMUTABLE_NOOP_READBACK"
+        assert evidence["current_main_publication"] is False
+    assert api.create_calls == 0
