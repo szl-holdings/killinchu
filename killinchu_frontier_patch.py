@@ -37,7 +37,7 @@ async def _killinchu_frontier_doctrine(request: Request):
         "section_889_vendors": _S889,
         "adsb_source": "OpenSky Network (CC-BY-4.0, anonymous)",
         "banned_claims": ["Iron Bank positive", "FedRAMP", "CMMC", "SWFT"],
-        "proof_corpus": "https://huggingface.co/SZLHOLDINGS/lean-kernel",
+        "proof_corpus": "https://huggingface.co/datasets/SZLHOLDINGS/lean-proof-corpus-v1",
         "ts": _NOW(),
     })
 
