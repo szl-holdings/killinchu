@@ -37,6 +37,6 @@ jobs:
       id-token: write
       contents: read
       actions: read
-    uses: szl-holdings/.github/.github/workflows/reusable-scorecard.yml@0d8b6d2f2f4296ba95d21fcb11d279313fded790 # .github@8186471 fix scorecard permissions
+    uses: szl-holdings/.github/.github/workflows/reusable-scorecard.yml@759ea38b8712a28f073a0edb7e9e34204dd2f09f # .github@8186471 fix scorecard permissions
     with:
       publish-results: false
