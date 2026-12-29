@@ -17,8 +17,9 @@
 #   This preflight runs on every push to main that touches the Space card or an
 #   HF workflow, and on demand. It never skips silently when it runs: a missing
 #   or under-scoped token fails the run with a precise owner action. The secret
-#   VALUE is never printed; only whoami metadata (token role, org role, granted
-#   permission names) is reported. The job is skipped on pull_request so a
+#   value and responses are never logged. Check each typed target using the
+#   Hub content-write authorization endpoint. A token role or organization
+#   membership alone cannot prove a repository grant. Skip pull requests so a
 #   write token is never injected into a pull_request job (including same-repo
 #   PRs). Fork and Dependabot PRs already receive no repository secrets.
 #
@@ -82,80 +83,54 @@ jobs:
           fi
           echo "HF_TOKEN is present (value not printed)."
 
-      - name: Prove HF_TOKEN authenticates and can write SZLHOLDINGS
+      - name: Prove content write access on every required Hub repository
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-          HF_ORG: SZLHOLDINGS
-          # Every Hub repository a workflow in this repository writes.
-          HF_WRITE_TARGETS: >-
-            SZLHOLDINGS/killinchu
-            SZLHOLDINGS/killinchu-osint-corpus
-            SZLHOLDINGS/llm-router-live
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json
+          import http.client
           import os
           import sys
-          import urllib.error
-          import urllib.request
 
-          org = os.environ["HF_ORG"]
-          targets = set(os.environ["HF_WRITE_TARGETS"].split())
-          request = urllib.request.Request(
-              "https://huggingface.co/api/whoami-v2",
-              headers={"Authorization": "Bearer " + os.environ["HF_TOKEN"].strip()},
+          # Same read-only endpoint as huggingface_hub.HfApi.auth_check(write=True).
+          # No redirects and no mutable request targets. Never log response bodies.
+          targets = (
+              "spaces/SZLHOLDINGS/killinchu",
+              "datasets/SZLHOLDINGS/killinchu-osint-corpus",
+              "spaces/SZLHOLDINGS/llm-router-live",
           )
-          try:
-              with urllib.request.urlopen(request, timeout=20) as response:
-                  data = json.load(response)
-          except urllib.error.HTTPError as error:
-              print(f"::error::whoami-v2 returned HTTP {error.code}: HF_TOKEN is invalid or revoked.")
-              sys.exit(1)
-          except (urllib.error.URLError, TimeoutError, ValueError) as error:
-              print(f"::error::whoami-v2 could not be read ({type(error).__name__}).")
-              sys.exit(1)
-
-          access = (data.get("auth") or {}).get("accessToken") or {}
-          role = access.get("role")
-          org_role = next(
-              (o.get("roleInOrg") for o in data.get("orgs") or [] if o.get("name") == org),
-              None,
-          )
-          member_can_write = org_role in {"admin", "write", "contributor"}
-          grants = []
-          if role in {"write", "admin"}:
-              covered = member_can_write
-              basis = f"classic token role={role}"
-          elif role == "fineGrained":
-              writable = set()
-              for entry in (access.get("fineGrained") or {}).get("scoped") or []:
-                  entity = entry.get("entity") or {}
-                  permissions = entry.get("permissions") or []
-                  grants.append(f"{entity.get('type')}:{entity.get('name')}={sorted(permissions)}")
-                  if "repo.write" in permissions:
-                      writable.add(entity.get("name"))
-              covered = member_can_write and (org in writable or targets <= writable)
-              basis = "fine-grained repo.write on " + (
-                  org if org in writable else ", ".join(sorted(writable & targets)) or "nothing"
-              )
-          else:
-              covered = False
-              basis = f"token role={role}"
-
-          print(f"token role={role} org={org} org_role={org_role} basis: {basis}")
-          for grant in grants:
-              print(f"  scoped grant {grant}")
-          if not covered:
-              print(
-                  f"::error::HF_TOKEN authenticates but cannot be shown to write {org} "
-                  f"(role={role}, org_role={org_role}). OWNER ACTION: grant repo.write on {org}."
-              )
+          token = os.environ.get("HF_TOKEN", "").strip()
+          if not token:
+              sys.exit("::error::Missing Hub credential.")
+          failed = False
+          for target in targets:
+              conn = http.client.HTTPSConnection("huggingface.co", timeout=15)
+              try:
+                  conn.request(
+                      "GET", f"/api/{target}/auth-check/write",
+                      headers={"Authorization": f"Bearer {token}"},
+                  )
+                  with conn.getresponse() as response:
+                      status = response.status
+              except (OSError, http.client.HTTPException, ValueError):
+                  print(f"::error::Hub authorization check unavailable for {target}.")
+                  failed = True
+                  continue
+              finally:
+                  conn.close()
+              if status not in (200, 204):
+                  detail = (
+                      "Check the configured credential and the specific repository grant."
+                      if status in (401, 403, 404)
+                      else "Authorization could not be confirmed. Check Hub availability."
+                  )
+                  print(f"::error::{target} write check returned HTTP {status}. {detail}")
+                  failed = True
+              else:
+                  print(f"Content write access confirmed for {target}.")
+          if failed:
               sys.exit(1)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-              summary.write(
-                  "### hf-token-preflight: OK\n"
-                  f"`HF_TOKEN` authenticates (role `{role}`, `{org}` role `{org_role}`) "
-                  f"and holds write scope: {basis}.\n"
-              )
+              summary.write(f"Hub content write access confirmed for all {len(targets)} targets.\n")
           PY
