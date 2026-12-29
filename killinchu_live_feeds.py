@@ -319,18 +319,31 @@ def _fetch_ais(limit: int = 12, lat: float | None = None,
     }
 
 
+# Keep provider labeling independent of fetch timing and cache status.
+_AIR_FI = "https://opendata.adsb.fi/api/v2/mil"
+_AIR_LIVE = "https://api.airplanes.live/v2/mil"
+_AIR_ALL = "https://api.adsb.lol/v2/all"
+_LOL_LABEL = ("adsb.lol", "Data: adsb.lol (ODbL-1.0)")
+_AIR_LABELS = {
+    _SOURCE["air"][1]: _LOL_LABEL,
+    _AIR_ALL: _LOL_LABEL,
+    _AIR_FI: ("adsb.fi", "Data: adsb.fi (https://adsb.fi/) — personal, non-commercial use only"),
+    _AIR_LIVE: ("airplanes.live", "Data: airplanes.live — reuse rights NOT_ESTABLISHED"),
+}
+_AIR_UNKNOWN = ("Unknown ADS-B provider", "Source and reuse rights NOT_ESTABLISHED")
+
+
+def _air_label(endpoint):
+    if not isinstance(endpoint, str):
+        return _AIR_UNKNOWN
+    return _AIR_LABELS.get(endpoint, _AIR_UNKNOWN)
+
+
 def _fetch_air(limit: int = 40) -> dict:
-    """Fetch live ADS-B aircraft from adsb.lol military endpoint (no auth, ODbL).
-    Resilient fallback chain (all free/no-auth, verified 2026-06-07):
-      1) api.adsb.lol/v2/mil   2) opendata.adsb.fi/api/v2/mil   3) api.airplanes.live/v2/mil
-    OpenSky is DEAD for us (now OAuth2-only) and is intentionally NOT used."""
+    """Retain the selected provider for attribution on live and cached results."""
     data = None
     used = _SOURCE["air"][1]
-    _chain = [
-        _SOURCE["air"][1],                       # api.adsb.lol/v2/mil
-        "https://opendata.adsb.fi/api/v2/mil",   # adsb.fi (ODbL)
-        "https://api.airplanes.live/v2/mil",         # airplanes.live
-    ]
+    _chain = [_SOURCE["air"][1], _AIR_FI, _AIR_LIVE]
     _last = None
     for _u in _chain:
         try:
@@ -342,8 +355,8 @@ def _fetch_air(limit: int = 40) -> dict:
             data = None
     if data is None:
         # final civil fallback on adsb.lol before giving up to the cache layer
-        data = _http_get("https://api.adsb.lol/v2/all", timeout=18)
-        used = "https://api.adsb.lol/v2/all"
+        data = _http_get(_AIR_ALL, timeout=18)
+        used = _AIR_ALL
     ac = (data.get("ac") or data.get("aircraft") or []) if isinstance(data, dict) else []
     out = []
     for a in ac[: max(1, int(limit))]:
@@ -359,7 +372,7 @@ def _fetch_air(limit: int = 40) -> dict:
             "seen_pos": a.get("seen_pos"), "seen": a.get("seen"),
         })
     return {"aircraft": out, "total": len(ac), "endpoint": used,
-            "attribution": "Data: adsb.lol / adsb.fi community ADS-B (ODbL)"}
+            "attribution": _air_label(used)[1]}
 
 
 # ---------------------------------------------------------------------------
@@ -610,7 +623,30 @@ def _darkgap_screen(stale_s=600, limit=300):
     }
 
 
+def _feed_source(feed, data):
+    """Keep provider metadata consistent across data and status responses."""
+    if feed != "air":
+        return _SOURCE[feed]
+    endpoint = data.get("endpoint") if isinstance(data, dict) else None
+    if isinstance(endpoint, str) and endpoint in _AIR_LABELS:
+        return _AIR_LABELS[endpoint][0], endpoint
+    return _AIR_UNKNOWN[0], ""
+
+
 def get_feed(feed):
+    """Label the actual source, including old cache entries and bundled snapshots."""
+    result = _read_feed(feed)
+    if feed != "air":
+        return result
+    data = result.get("data")
+    result["source"], result["source_url"] = _feed_source(feed, data)
+    if isinstance(data, dict):
+        # Do not modify a shared cached object or the original snapshot.
+        result["data"] = {**data, "attribution": _air_label(result["source_url"])[1]}
+    return result
+
+
+def _read_feed(feed):
     """Cached, snapshot-fallback, honestly-labelled feed accessor."""
     ttl = _TTL.get(feed, 60)
     src, url = _SOURCE.get(feed, ("unknown", ""))
@@ -837,9 +873,9 @@ def register(app, ns="killinchu"):
     async def _index(request):
         feeds = []
         for f in sorted(_TTL.keys()):
-            src, url = _SOURCE[f]
             with _LOCK:
                 ent = _CACHE.get(f)
+            src, url = _feed_source(f, (ent or {}).get("data"))
             feeds.append({"feed": f, "endpoint": "%s/%s" % (base, f),
                           "source": src, "source_url": url, "ttl_s": _TTL[f],
                           "last_mode": (ent or {}).get("mode"),
@@ -888,7 +924,7 @@ def register(app, ns="killinchu"):
             out[f] = {"ttl_s": _TTL[f], "last_mode": (ent or {}).get("mode"),
                       "last_fetched": (ent or {}).get("iso"),
                       "snapshot_present": (_SNAP_DIR / ("%s.json" % f)).exists(),
-                      "source": _SOURCE[f][0]}
+                      "source": _feed_source(f, (ent or {}).get("data"))[0]}
         return JSONResponse({
             "layer": "killinchu live feeds status",
             "honest": "label=live|cached(snapshot)|self; never fabricated. unavailable feeds return cached snapshot or empty honestly.",

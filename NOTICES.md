@@ -243,4 +243,12 @@ under their own licenses. No GPL/AGPL code is copied.
 Copyright (c) of each library belongs to its respective authors. Full license
 texts ship with each minified bundle's upstream distribution under `static/vendor/`.
 
+## Third-Party Data Used by the Live Feeds
+
+Third-party data used by the live feeds is not relicensed by this
+repository's Apache-2.0 license: adsb.lol (ODbL-1.0, share-alike), adsb.fi
+(personal, non-commercial use only; cite adsb.fi), airplanes.live (terms
+not reviewed: NOT_ESTABLISHED), Fintraffic Digitraffic (CC BY 4.0). See the
+dataset LICENSE.md for the archive.
+
 **Signed-off-by: stephenlutar2-hash <stephenlutar2@gmail.com>**
