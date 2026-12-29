@@ -145,3 +145,61 @@ def test_space_deploy_proves_the_public_health_route() -> None:
     assert deploy["hf-repo"] == "SZLHOLDINGS/killinchu"
     smoke = json.loads(deploy["smoke-paths"])
     assert "/healthz" in smoke and "/api/killinchu/healthz" in smoke
+
+
+def test_hub_preflight_checks_each_typed_target_without_writing(tmp_path, monkeypatch, capsys):
+    """Exercise the actual embedded program offline with a fake HTTP transport."""
+    import http.client
+    from unittest.mock import MagicMock
+
+    import pytest
+
+    job = _load(WORKFLOWS / "hf-token-preflight.yml")["jobs"]["assert-hf-token"]
+    assert job["if"] == "github.event_name != 'pull_request'"
+    assert job["steps"][-1]["env"] == {"HF_TOKEN": "${{ secrets.HF_TOKEN }}"}
+    source = job["steps"][-1]["run"].split("python3 - <<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+    program = compile(source, "hf-token-preflight.yml", "exec")
+    paths = [
+        "/api/spaces/SZLHOLDINGS/killinchu/auth-check/write",
+        "/api/datasets/SZLHOLDINGS/killinchu-osint-corpus/auth-check/write",
+        "/api/spaces/SZLHOLDINGS/llm-router-live/auth-check/write",
+    ]
+    summary = tmp_path / "summary"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    factory = MagicMock()
+    monkeypatch.setattr(http.client, "HTTPSConnection", factory)
+    monkeypatch.setenv("HF_TOKEN", " ")
+    with pytest.raises(SystemExit):
+        exec(program, {})
+    factory.assert_not_called()
+    marker = "offline-test-marker"
+    monkeypatch.setenv("HF_TOKEN", marker)
+    for index, result in enumerate((401, 403, 404, 302, 429, 503, TimeoutError(marker), 204)):
+        connections = [MagicMock() for _ in paths]
+        factory.reset_mock()
+        factory.side_effect = connections
+        for pos, conn in enumerate(connections):
+            value = result if pos == index % len(paths) else 200
+            if isinstance(value, BaseException):
+                conn.getresponse.side_effect = value
+            else:
+                conn.getresponse.return_value.__enter__.return_value.status = value
+        if result == 204:
+            exec(program, {})
+            assert "all 3 targets" in summary.read_text(encoding="utf-8")
+        else:
+            with pytest.raises(SystemExit) as exc:
+                exec(program, {})
+            assert exc.value.code == 1
+            assert not summary.exists()
+        assert len(factory.call_args_list) == len(paths)
+        for call, conn, path in zip(factory.call_args_list, connections, paths):
+            assert call.args == ("huggingface.co",)
+            assert 0 < call.kwargs["timeout"] <= 15
+            conn.request.assert_called_once_with(
+                "GET", path, headers={"Authorization": "Bearer " + marker}
+            )
+            conn.close.assert_called_once_with()
+        output = capsys.readouterr()
+        assert marker not in output.out + output.err
+    assert marker not in summary.read_text(encoding="utf-8")
