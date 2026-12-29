@@ -32,6 +32,6 @@ concurrency:
 
 jobs:
   hf-module-drift:
-    uses: szl-holdings/.github/.github/workflows/reusable-hf-module-drift-check.yml@12fd7665c0b925b636efcbecc68c21483d4fa60a  # main
+    uses: szl-holdings/.github/.github/workflows/reusable-hf-module-drift-check.yml@d82ce3a70de2f7194b127c761be4a15c0e1da2d5  # main
     with:
       hf-repo: SZLHOLDINGS/killinchu
