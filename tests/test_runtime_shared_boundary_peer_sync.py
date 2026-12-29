@@ -13,6 +13,10 @@ from fastapi.testclient import TestClient
 
 import szl_agentic_loop as runtime_loop
 import szl_immune as immune
+from tests.test_replication_shared_payload import (
+    VENDOR_SOURCE_FIXTURES,
+    _retained_vendor_bytes,
+)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -400,7 +404,10 @@ def test_shared_runtime_files_match_the_a11oy_content_address() -> None:
     for relative, digest in origin["files"].items():
         if relative == "szl_unay_routes.py":
             continue  # Historical route remains bound to its archived digest.
-        assert _digest(ROOT / relative) == digest
+        if relative in VENDOR_SOURCE_FIXTURES:
+            _retained_vendor_bytes(ROOT, relative, digest)
+        else:
+            assert _digest(ROOT / relative) == digest
 
     active_path = ROOT / ".github/shared-source-payloads/bonsai-model-catalog-20261017-v1.json"
     assert _digest(active_path) == "88336c4d8070e9b12cb57aee4ff2c674ff28492870e375c5d83d237f5502f54c"
@@ -418,7 +425,24 @@ def test_shared_runtime_files_match_the_a11oy_content_address() -> None:
     for relative, digest in active["files"].items():
         if relative in ("a11oy_code_engine.py", "szl_unay_routes.py"):
             continue  # The successor changes source, never the old archive.
-        assert _digest(ROOT / relative) == digest
+        if relative in VENDOR_SOURCE_FIXTURES:
+            _retained_vendor_bytes(ROOT, relative, digest)
+        else:
+            assert _digest(ROOT / relative) == digest
+
+
+def test_live_vendor_sources_match_reviewed_a11oy_successor() -> None:
+    # A11oy #4742 (9fa6603ba99df83cdf8f75f649726c48b631e454) introduced
+    # bounded retries. Keep runtime parity separate from the October archives.
+    current = {
+        "scripts/sync_from_monorepo.sh": "0a7215fbf8ee3dda49a162024033064ed67046280fbc3675cbc4522495df81fa",
+        "tests/test_vendor_sync_contract.py": "f5fb40d7facc509c00bd6e502385ac267b4696ce9cced5c51cc28d14354327c8",
+    }
+    assert set(current) == set(VENDOR_SOURCE_FIXTURES)
+    for relative, digest in current.items():
+        source = ROOT / relative
+        assert source.is_file() and not source.is_symlink()
+        assert _digest(source) == digest
 
 
 @pytest.mark.parametrize("change", [
