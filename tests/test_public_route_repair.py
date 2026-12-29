@@ -1112,7 +1112,7 @@ class PublicRouteRepairTests(unittest.TestCase):
             "id-token: write",
             "attestations: write",
             "release-receipt:",
-            "actions/attest@badbb428b0055a04f53d6ce00bda98cf1c04e56e",
+            "actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365",
             'key="RELEASE_ATTESTATION"',
             'body.get("receipt_minted") is True',
             "killinchu-release-receipt",

@@ -119,7 +119,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with:
           egress-policy: audit
 
@@ -163,7 +163,7 @@ jobs:
 
       - name: Attest exact deployment manifest with GitHub OIDC
         id: attest
-        uses: actions/attest@badbb428b0055a04f53d6ce00bda98cf1c04e56e # reviewed exact upstream commit (post-v4.0.0; NOT the v4.0.0 tag)
+        uses: actions/attest@8328c6e79c9e5a3aad215ba0398509307198c365 # reviewed exact upstream commit (post-v4.0.0; NOT the v4.0.0 tag)
         with:
           subject-path: release-evidence/hf-deploy-manifest.json
 

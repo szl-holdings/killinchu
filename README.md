@@ -48,11 +48,22 @@ Evidence workspace for aviation, maritime and public-web observations. Each reco
 - Hashes each observation and records its source and rights terms.
 - Lets an operator inspect the receipt chain behind any record.
 
+## Scope and data boundary
+
+Killinchu gathers, hashes, and receipts external observations and provides a workspace for aviation, maritime, and public-web observations. Sensor broadcasts and public-web reports remain unverified claims. Clinical scope and acceptance of patient data, PHI, or clinical records are UNKNOWN; the excerpt does not establish that killinchu is non-clinical.
+
 ## Before you use it
 
 - Sensor broadcasts and public-web reports remain unverified claims. Check current source identity and evidence before use.
 - Physical controls are never exercised by this Space.
 - Receipt integrity and signing state do not establish factual accuracy, measurement or production readiness.
+
+## What this is NOT
+
+- Sensor broadcasts and public-web reports remain unverified claims; current source identity and evidence must be checked before use.
+- Physical effectors remain operator-owned and require separate customer authorization and hardware integration.
+- Receipt integrity and signing state do not establish factual accuracy, measurement, or production readiness.
+- Verification proves integrity and origin, never accuracy or performance.
 
 ## Reproduce
 
