@@ -31,7 +31,7 @@ jobs:
       id-token: write
       attestations: write
     name: Deploy, source-bind, and attest exact surface
-    uses: szl-holdings/.github/.github/workflows/reusable-hf-deploy.yml@7ddbbc5e8a90df78607b770c2119aa2058419b7c
+    uses: szl-holdings/.github/.github/workflows/reusable-hf-deploy.yml@7914a3c52c5dce57a48d1aa3c6ef9dca200c5ec3
     with:
       hf-repo: SZLHOLDINGS/killinchu
       ref: ${{ github.sha }}
